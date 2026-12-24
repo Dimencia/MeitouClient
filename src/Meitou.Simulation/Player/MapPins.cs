@@ -117,6 +117,11 @@ internal sealed class MapPinStore
     #region Commands & Queries
 
     /// <summary>
+    /// Whether a command is a map pin edit, including edits made while paused.
+    /// </summary>
+    internal static bool IsPinCommand(SimCommand command) => command is AddMapPinCommand or RemoveMapPinCommand or UpdateMapPinCommand;
+
+    /// <summary>
     /// Applies a map pin add, update, or remove command from its seat.
     /// </summary>
     internal void Apply(World world, SimCommand command)
