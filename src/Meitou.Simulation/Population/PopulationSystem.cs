@@ -398,7 +398,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
             else if (c is Trading.ExchangeCommand trade) world.Players.Exchange.Apply(world, _data, trade);
             else if (c is Trading.ShopOrderCommand shopOrder) world.Players.Exchange.ApplyOrder(world, _data, shopOrder);
             else if (c is Trading.SetShopSign sign) Trading.ShopSigns.Set(world, _data, sign);
-            else if (c is Player.AddMapPinCommand or Player.RemoveMapPinCommand or Player.UpdateMapPinCommand) world.Players.Pins.Apply(world, c);
+            else if (Player.MapPinStore.IsCommand(c)) world.Players.Pins.Apply(world, c);
             else if (c is Construction.PropertyCommand property) Construction.PropertyTransfers.Apply(world, _data, property);
             else if (Construction.HouseMarket.Is(c)) world.HouseMarket.Apply(world, _data, c);
             else if (c is Construction.EndLeaseCommand endLease) world.Players.Leases.Apply(world, _data, endLease);
@@ -558,7 +558,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
     }
 
     /// <summary>
-    /// Applies the host's session commands and the debug spawns among <paramref name="commands"/>, in their order, and nothing else of the
+    /// Applies the host's session commands, map pin edits and debug spawns among <paramref name="commands"/>, in their order, and nothing else of the
     /// population's inputs: the paused interface step's part (<see cref="World.ApplyPausedInterfaceCommands"/>, which takes no spawns) and an
     /// operator's (<see cref="World.ApplyOperatorCommands"/>).
     /// </summary>
@@ -567,6 +567,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         foreach (var command in commands)
         {
             if (SessionCommands.Is(command)) SessionCommands.Apply(world, this, _data, command);
+            else if (Player.MapPinStore.IsCommand(command)) world.Players.Pins.Apply(world, command);
             else if (command is DebugSpawn spawn) SpawnDebug(world, spawn);
             else if (command is DebugSpawnSquad squad) SpawnDebugSquad(world, squad);
         }
