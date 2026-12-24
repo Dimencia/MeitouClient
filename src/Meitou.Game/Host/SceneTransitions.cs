@@ -441,6 +441,7 @@ sealed class SceneTransitions(GameHost host)
         host.LocalSession.World.StorageLevelsApply = host.Session.StorageLevelsApply;
         RunCoveredTick();
         ForgetShownWorld();
+        host.CharacterEditor.ForgetWorld();
     }
 
     /// <summary>

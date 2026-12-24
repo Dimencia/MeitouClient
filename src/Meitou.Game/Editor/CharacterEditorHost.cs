@@ -72,6 +72,17 @@ sealed class CharacterEditorHost(GameHost host)
     }
 
     /// <summary>
+    /// The local world was replaced. Its creation and deferred warm-up end with it. The next editor can open under the loading screen
+    /// without either renderer seeing a frame with the editor closed.
+    /// </summary>
+    internal void ForgetWorld()
+    {
+        PendingCreation = null;
+        _creationWarmOwed = false;
+        ClearScene();
+    }
+
+    /// <summary>
     /// Once the new game's editor has closed: the edits are applied by a tick, then the loading screen comes back while the world warms up, as a load
     /// without an editor does.
     /// </summary>
@@ -123,7 +134,7 @@ sealed class CharacterEditorHost(GameHost host)
     CharacterId? _editorPlatformFor;
 
     /// <summary>
-    /// Whether the editor's stage was drawn since it last closed (<see cref="ClearEditorStage"/>).
+    /// Whether the editor's stage was drawn since it last closed (<see cref="ClearScene"/>).
     /// </summary>
     bool _editorStaged;
 
@@ -181,9 +192,6 @@ sealed class CharacterEditorHost(GameHost host)
     }
 
     /// <summary>
-    /// The editor has closed: the platform goes, and the close-up looks warmed for it and never shown are dropped.
-    /// </summary>
-    /// <summary>
     /// Debug (<c>studio size</c>): the stage picture's size in place of the window's.
     /// </summary>
     internal (int Width, int Height)? StudioSize { get; set; }
@@ -212,13 +220,25 @@ sealed class CharacterEditorHost(GameHost host)
         FramebufferCapture.SavePng(context, shot.Picture, shot.Path, shot.Picture.Desc.Width, shot.Picture.Desc.Height);
     }
 
-    internal void ClearEditorStage()
+    /// <summary>
+    /// The editor has closed. Release its bar and any stage drawn before the bar was ready, including the platform and unused close-ups.
+    /// </summary>
+    internal void ClearScene()
     {
+        Bar.ClearEditorBar();
         if (!_editorStaged) return;
+
         _editorStaged = false;
         host.Player.ClearUiTexture(CharacterEditorPanel.StageTexture);
-        host.ActiveCharacters?.ReleaseCloseUps();
+        if (host.ActiveCharacters is { } characters)
+        {
+            characters.StageRequest = null;
+            characters.StageCasters = null;
+            characters.ReleaseCloseUps();
+        }
+
         if (_editorPlatformFor is null) return;
+
         _editorPlatformFor = null;
         host.ActiveObjects?.SetStageProp(null);
     }

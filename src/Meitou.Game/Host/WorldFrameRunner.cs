@@ -77,7 +77,7 @@ sealed class WorldFrameRunner(GameHost host)
     void DrawWorldFrame(int width, int height)
     {
         SyncPreviewLook();
-        if (!host.Player.CharacterEditor.EditorOpen) host.CharacterEditor.Bar.ClearEditorBar();
+        if (!host.Player.CharacterEditor.EditorOpen) host.CharacterEditor.ClearScene();
 
         // The custom start preview: the title's and the editor's frames here, the world's in PrepareWorldFrame (after its stage is let go).
         if (host.TitleScreen.TitleVisible || host.Player.CharacterEditor.EditorOpen) host.CustomStartPreview.SyncFrame();
@@ -96,8 +96,6 @@ sealed class WorldFrameRunner(GameHost host)
         }
 
         if (host.Gpu.Characters is { StageRequest: not null } staged) staged.StageRequest = null;
-        host.CharacterEditor.ClearEditorStage();
-
         PrepareWorldFrame(width / (float)Math.Max(height, 1));
         host.Interiors.UpdateInteriorView();
         DrawFrame(width, height);

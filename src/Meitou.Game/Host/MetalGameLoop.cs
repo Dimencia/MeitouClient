@@ -3269,11 +3269,7 @@ sealed class MetalGameLoop(GameHost host, Data.Gameplay.NewGameStart? start)
         // when it closes.
         host.CharacterEditor.OpenPendingEditor();
         host.CharacterEditor.ResumeAfterCreation();
-        if (_hud is not { CharacterEditor.EditorOpen: true })
-        {
-            host.CharacterEditor.ClearEditorStage();
-            host.CharacterEditor.Bar.ClearEditorBar();
-        }
+        if (_hud is not { CharacterEditor.EditorOpen: true }) host.CharacterEditor.ClearScene();
         if (!_tourHolds && _hud is not null) host.TitleScreen.ApplyTitleCamera();
         // A flight puts the focus where it lands, so the towns there populate during the flight; otherwise the
         // followed character's pivot is already in the rig.
