@@ -86,7 +86,7 @@ public sealed partial class World
 
     /// <summary>
     /// Applies the interface's commands between ticks while paused, without advancing time or running simulation phases:
-    /// selection, order toggles, job lists, crafting and research queues, squads, inventory, open-shop transactions, building settings,
+    /// selection, order toggles, job lists, crafting and research queues, squads, inventory, open-shop transactions, building settings, map pin edits,
     /// the terrain and map patches (<see cref="Ground.SetTerrainPatch"/>, <see cref="Ground.SetMapPatch"/>), the script mods' changes
     /// (<see cref="Scripting.ScriptCommand"/>), the Stop order and every order (<see cref="OrderCommand"/>: each goes into
     /// its characters' queues through the one order path, <see cref="PlayerOrders.Give"/>, and sets their tasks; nobody moves or fights until
@@ -223,7 +223,7 @@ public sealed partial class World
     /// The game's own interface commands the paused step applies (<see cref="ApplyPausedInterfaceCommands"/>).
     /// </summary>
     static bool IsInterfaceCommand(SimCommand c) =>
-        c is OrderCommand or StopCommand or UnstuckCommand or SelectCommand or SetTimeScale or OrdersCommand or RunSpeedCommand
+        MapPinStore.IsCommand(c) || c is OrderCommand or StopCommand or UnstuckCommand or SelectCommand or SetTimeScale or OrdersCommand or RunSpeedCommand
             or StandUpCommand or ManoeuvreCommand or SquadCommand or SquadAiCommand
             or SquadFormationCommand or HaulReachCommand or RenameFactionCommand or SetFactionColourCommand or ChristmasCostume
             or SeenDiscoveriesCommand
@@ -270,7 +270,7 @@ public sealed partial class World
     /// </summary>
     void DispatchPausedInputs(IReadOnlyList<SimCommand> due)
     {
-        // The population takes only the host's session commands and the debug spawns here: the rest of its inputs (towns, roamers, the wild) waits
+        // The population takes only the host's session commands, map pin edits and debug spawns here: the rest of its inputs (towns, roamers, the wild) waits
         // for a tick.
         foreach (var population in _systems.OfType<Population.PopulationSystem>()) population.ApplySessionCommands(this, due);
 
